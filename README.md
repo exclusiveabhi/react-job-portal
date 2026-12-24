@@ -39,8 +39,7 @@ To get a local copy up and running follow these simple steps.
    cd react-job-portal
    cd backend
    npm install
-   cd..
-   cd frontend
+   cd ../frontend
    npm install
    ```
 
@@ -48,7 +47,7 @@ To get a local copy up and running follow these simple steps.
 
 4. Set up environment variables:
 
-   - Create a `config.env` file after creating a `config folder` in the backend directory, containing the following variables:
+   - Open `backend/.env` and replace the values with your own. Don't commit your own values:
 
    ```env
    PORT=
@@ -70,7 +69,7 @@ To get a local copy up and running follow these simple steps.
    node server.js
    ```
 
-6. Run the application frontend (make sure you are in `/frontend` directory) :
+6. Run the application frontend in a second terminal (make sure you are in `/frontend` directory) :
    ```sh
    npm run dev
    ```
