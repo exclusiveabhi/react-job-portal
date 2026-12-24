@@ -1,94 +1,144 @@
-# Job Portal App with MERN Stack
+# React Job Portal (MERN Stack)
 
-A comprehensive job portal application built using the MERN (MongoDB, Express.js, React.js, Node.js) stack. This application allows users to browse job listings, apply for jobs, and manage their applications seamlessly.
+A full-stack job board and recruitment app built with MongoDB, Express, React and Node.js. Employers post jobs and choose from the applicants. Job seekers browse jobs, apply with a cover letter and a resume, and see whether they were shortlisted.
+
+![Home page of the job portal](docs/images/home.png)
+
+## Screenshots
+
+| Browse all jobs | See the details and apply |
+| :---: | :---: |
+| ![List of all available jobs](docs/images/jobs.png) | ![Job details with the Apply Now button](docs/images/job-details.png) |
+| **Post a job** | **Shortlist or reject applicants** |
+| ![Form for posting a new job](docs/images/post-job.png) | ![Applications with resumes and the Shortlist and Reject buttons](docs/images/applicants.png) |
+
+The people, jobs and numbers in the pictures are made up.
 
 ## Features
 
-- **User Authentication:** Secure authentication using JWT (JSON Web Tokens) for both job seekers and employers.
-- **Job Listings:** Browse through a wide range of job listings fetched from MongoDB.
-- **Application Management:** Job seekers can manage their job applications, and employers can view and manage received applications.
-- **Responsive Design:** Ensures a seamless experience across all devices.
+**For job seekers**
 
-## Technologies Used
+- Browse all open jobs and read the full details
+- Apply with a cover letter and a picture of your resume (PNG, JPEG or WEBP, up to 2 MB)
+- Follow every application: pending, shortlisted or rejected
+- Delete an application you no longer want
 
-- **Frontend:** React.js, React Router, Bootstrap
-- **Backend:** Node.js, Express.js, MongoDB
-- **Authentication:** JWT (JSON Web Tokens), Bcrypt (for password hash)
-- **Image Upload:** Cloudinary for storing and managing uploaded images
-- **Deployment:** Vercel (frontend), Render(backend), MongoDB Atlas (database)
+**For employers**
 
-## Getting Started
+- Post jobs with a category, a location and a fixed salary or a salary range
+- Edit or delete your own jobs, or mark them as expired to take them off the list
+- Read every application you receive with its cover letter and resume, then shortlist or reject it
 
-To get a local copy up and running follow these simple steps.
+**Under the hood**
 
-### Prerequisites
+- Passwords are hashed with bcrypt, and the login token (JWT) is kept in an httpOnly cookie
+- The backend checks your login and your role before it changes anything
+- Only the employer who posted a job can edit or delete it, and only the employer who received an application can decide on it
+- The layout adapts to phones, tablets and desktops
 
-- Node.js installed on your machine with latest version or v22.2.0 above
-- MongoDB Atlas account (or local MongoDB server)
-- Cloudinary account for image storage
+## Built with
 
-### Installation
+| Part | Tools |
+| --- | --- |
+| Frontend | React 18, Vite, React Router, Axios |
+| Backend | Node.js, Express, Mongoose |
+| Database | MongoDB |
+| Login | JSON Web Tokens, bcrypt |
+| Resume upload | Cloudinary |
 
-1. Clone the repo:
+## Run it on your computer
+
+You need:
+
+- [Node.js](https://nodejs.org) 22 or newer
+- A MongoDB database, either [installed on your computer](https://www.mongodb.com/docs/manual/installation/) or in the cloud with [MongoDB Atlas](https://www.mongodb.com/atlas)
+- A [Cloudinary](https://cloudinary.com) account for the resume uploads. Everything except applying for a job works without it
+
+1. Download the project and install both parts:
+
    ```sh
    git clone https://github.com/exclusiveabhi/react-job-portal.git
-   ```
-2. Install NPM packages:
-
-   ```sh
-   cd react-job-portal
-   cd backend
+   cd react-job-portal/backend
    npm install
    cd ../frontend
    npm install
    ```
 
-3. ## If you don't want to change the`.env` credentials skip step 4 and move to step 5.
+2. Open `backend/.env` and fill in your own values:
 
-4. Set up environment variables:
+   | Name | Value |
+   | --- | --- |
+   | `PORT` | `4000`, because the frontend expects this port |
+   | `FRONTEND_URL` | `http://localhost:5173` |
+   | `DB_URL` | The address of your MongoDB, for example `mongodb://127.0.0.1:27017` |
+   | `JWT_SECRET_KEY` | A long random text that only you know |
+   | `JWT_EXPIRE` | How long a login stays valid, for example `7d` |
+   | `COOKIE_EXPIRE` | How many days the login cookie is kept, for example `7` |
+   | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | The three values from your Cloudinary dashboard |
 
-   - Open `backend/.env` and replace the values with your own. Don't commit your own values:
-
-   ```env
-   PORT=
-   CLOUDINARY_API_KEY=
-   CLOUDINARY_API_SECRET=
-   CLOUDINARY_CLOUD_NAME=
-   FRONTEND_URL=
-   DB_URL=
-   JWT_SECRET_KEY=
-   JWT_EXPIRE=
-   COOKIE_EXPIRE=
-   ```
-
-   Replace each value with your specific configuration details.
-
-5. Run the application backend (make sure you are in `/backend` directory) :
+   Git tracks this file. To keep your values out of your commits, run this once in the `backend` folder:
 
    ```sh
-   node server.js
+   git update-index --skip-worktree .env
    ```
 
-6. Run the application frontend in a second terminal (make sure you are in `/frontend` directory) :
+3. Start the backend in the `backend` folder:
+
+   ```sh
+   npm start
+   ```
+
+4. Open a second terminal and start the frontend in the `frontend` folder:
+
    ```sh
    npm run dev
    ```
-7. Open your browser and navigate to `http://localhost:5173` to view the app.
+
+5. Open http://localhost:5173, register as an employer and post a job. Then log out, register as a job seeker and apply for it.
+
+## API
+
+The backend runs at `http://localhost:4000/api/v1`.
+
+<details>
+<summary>All 15 endpoints</summary>
+
+| Request | Who can use it | What it does |
+| --- | --- | --- |
+| `POST /user/register` | Everyone | Creates an account as a job seeker or an employer |
+| `POST /user/login` | Everyone | Logs in |
+| `GET /user/logout` | Everyone | Logs out |
+| `GET /user/getuser` | Logged-in users | Returns your own account |
+| `GET /job/getall` | Everyone | Lists all jobs that have not expired |
+| `GET /job/:id` | Logged-in users | Returns one job |
+| `POST /job/post` | Employers | Posts a job |
+| `GET /job/getmyjobs` | Employers | Lists your own jobs |
+| `PUT /job/update/:id` | The employer who posted it | Changes a job |
+| `DELETE /job/delete/:id` | The employer who posted it | Deletes a job |
+| `POST /application/post` | Job seekers | Sends an application with a resume |
+| `GET /application/jobseeker/getall` | Job seekers | Lists the applications you sent |
+| `DELETE /application/delete/:id` | The job seeker who sent it | Deletes an application |
+| `GET /application/employer/getall` | Employers | Lists the applications you received |
+| `PUT /application/status/:id` | The employer who received it | Shortlists or rejects an application |
+
+</details>
 
 ## Contributing
 
-Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+Pull requests are welcome, small ones and first ones too. Some ideas to start with:
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request (`we will merge within 24 hour`)
+- Search and filters on the jobs page
+- A readable date and salary on the job details page
+- Real numbers on the home page, where the counters, categories and companies are sample text
+- On phones, the title of the application form is hidden behind the menu bar
+- One setting for the backend address, so the app can go online. Nine frontend files use `http://localhost:4000` directly
 
-## Please give a star ⭐ to the repository if you like it.
+Fork the repository, create a branch for your change and open a pull request. If something is unclear, ask in an [issue](https://github.com/exclusiveabhi/react-job-portal/issues).
+
+Thank you to [everyone who has contributed so far](https://github.com/exclusiveabhi/react-job-portal/graphs/contributors)!
 
 ## Contact
 
 Abhishek Rajput - [GitHub](https://github.com/exclusiveabhi)
 
-Project Link: [https://github.com/exclusiveabhi/react-job-portal.git](https://github.com/exclusiveabhi/react-job-portal.git)
+If this project helps you, please give it a star ⭐ so that others can find it too.
