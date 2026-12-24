@@ -2,6 +2,21 @@ import { catchAsyncErrors } from "../middlewares/catchAsyncError.js";
 import { Job } from "../models/jobSchema.js";
 import ErrorHandler from "../middlewares/error.js";
 
+// Fields an employer can change after posting. postedBy is not one of them,
+// so a job always stays with the account that posted it.
+const editableJobFields = [
+  "title",
+  "description",
+  "category",
+  "country",
+  "city",
+  "location",
+  "fixedSalary",
+  "salaryFrom",
+  "salaryTo",
+  "expired",
+];
+
 export const getAllJobs = catchAsyncErrors(async (req, res, next) => {
   const jobs = await Job.find({ expired: false });
   res.status(200).json({
@@ -93,7 +108,18 @@ export const updateJob = catchAsyncErrors(async (req, res, next) => {
   if (!job) {
     return next(new ErrorHandler("OOPS! Job not found.", 404));
   }
-  job = await Job.findByIdAndUpdate(id, req.body, {
+  if (job.postedBy.toString() !== req.user._id.toString()) {
+    return next(
+      new ErrorHandler("You are not authorized to update this job.", 403)
+    );
+  }
+  const updates = {};
+  for (const field of editableJobFields) {
+    if (field in req.body) {
+      updates[field] = req.body[field];
+    }
+  }
+  job = await Job.findByIdAndUpdate(id, updates, {
     new: true,
     runValidators: true,
     useFindAndModify: false,
@@ -115,6 +141,11 @@ export const deleteJob = catchAsyncErrors(async (req, res, next) => {
   const job = await Job.findById(id);
   if (!job) {
     return next(new ErrorHandler("OOPS! Job not found.", 404));
+  }
+  if (job.postedBy.toString() !== req.user._id.toString()) {
+    return next(
+      new ErrorHandler("You are not authorized to delete this job.", 403)
+    );
   }
   await job.deleteOne();
   res.status(200).json({
